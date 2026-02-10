@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PassMaster</title>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- External lib -->
+  <script src="https://unpkg.com/css-doodle@0.34.9/css-doodle.min.js"></script>
+</head>
+
+<body>
+
+<button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
+  🌙 Dark
+</button>
+
+<div class="hero">
+  <div class="cube">
+    <css-doodle>
+      @grid: 10 / 80px;
+      background: #6cf;
+      scale: 0;
+      opacity: 0;
+      animation: m 4s linear infinite;
+      animation-delay: calc(-1s/@I * @i * @sin(@i));
+
+      @keyframes m {
+        0%, 50%, 90% { scale: 1; opacity: 1; }
+        25%, 75%, 100% { scale: 0; opacity: 0; }
+      }
+    </css-doodle>
+  </div>
+
+  <div class="hero-images">
+    <div class="hero-image">
+      <img src="assets/tower.png" alt="Tower">
+    </div>
+    <div class="hero-image">
+      <img src="assets/gate.png" alt="Gate">
+    </div>
+    <div class="hero-image">
+      <img src="assets/tower2.png" alt="Tower 2">
+    </div>
+  </div>
+
+  <h1>🔐 PassMaster</h1>
+  <p>Secure. Clean. Future-ready password vault.</p>
+</div>
+
+
+  <div class="grid-container"></div>
+
+<div class="card">
+  <h2>File Launchers</h2>
+
+  <div id="file-grid" class="file-grid"></div>
+
+  <button class="add-row" onclick="showLauncherChoice()">➕ Add file</button>
+
+</div>
+
+  <br>
+  <button id="editToggle" onclick="toggleEdit()">✏️ Edit</button>
+  <button onclick="saveAll()">💾 Save Changes</button>
+  <button class="edit-only" onclick="addNoteCard()">📝 Add Note Card</button>
+  <button class="edit-only" onclick="addPasswordCard()">🔐 Add Password Card</button>
+
+  <div class="footer">
+    <p>All passwords managed securely by Income Team 🚀</p>
+  </div>
+
+  <div id="launcherChoice" class="launcher-modal hidden">
+  <div class="launcher-box">
+    <h3>Add launcher</h3>
+    <p>What type do you want to add?</p>
+
+    <div class="launcher-actions">
+      <button onclick="chooseLauncher('file')">📁 File / Folder</button>
+      <button onclick="chooseLauncher('link')">🌐 Web Link</button>
+    </div>
+  </div>
+</div>
+
+  <!-- App logic -->
+  <script src="script.js"></script>
+</body>
+</html>

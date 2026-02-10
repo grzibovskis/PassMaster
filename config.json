@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "type": "link",
+      "title": "My website \ud83d\udc4d",
+      "url": "https://vernersgrzibovskis.com/"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Notes",
+      "note": "\n        \n        \n        \n      \n      \n      "
+    },
+    {
+      "title": "Notes",
+      "note": "\n        \n        \n        \n      \n      \n      "
+    },
+    {
+      "title": "General Passwords",
+      "rows": [
+        {
+          "label": "Test",
+          "user": "test",
+          "password": "test"
+        },
+        {
+          "label": "Test2",
+          "user": "test2",
+          "password": "test2"
+        }
+      ]
+    },
+    {
+      "title": "More Passwords",
+      "rows": [
+        {
+          "label": "",
+          "user": "",
+          "password": ""
+        }
+      ]
+    }
+  ]
+}
