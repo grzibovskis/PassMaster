@@ -19,6 +19,7 @@ APP_DIR = os.path.dirname(sys.executable if getattr(sys, "frozen", False) else _
 CONFIG_FILE = os.path.join(APP_DIR, "config.json")
 
 DEFAULT_CONFIG = {
+    "theme": "dark",
     "files": [
         {
             "title": "📊 Open Market file",

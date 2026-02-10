@@ -26,8 +26,11 @@ function toggleTheme() {
   const isLight = body.classList.contains("light");
   btn.textContent = isLight ? "☀️ Light" : "🌙 Dark";
 
-  localStorage.setItem("theme", isLight ? "light" : "dark");
+  if (config) {
+    config.theme = isLight ? "light" : "dark";
+  }
 }
+
 
 // ========================
 // TEMPLATE FUNCTIONS
@@ -254,22 +257,41 @@ function openFile(btn) {
 }
 
 // ========================
-// CONFIG LOADING & SAVING
+// CONFIG LOADING
 // ========================
 async function loadConfig() {
   try {
+    // Load config from Python
     if (window.pywebview?.api?.load_config) {
       config = await window.pywebview.api.load_config();
     } else {
       console.warn("pywebview bridge is not available. Using default config.");
-      config = { cards: [], files: [] };
+      config = { theme: "dark", cards: [], files: [] };
     }
-    
-    // Ensure config structure
+
+    // ========================
+    // NORMALIZE CONFIG
+    // ========================
+    config.theme ||= "dark";
     config.cards ||= [];
     config.files ||= [];
-    
-    // Set default cards if empty
+
+    // ========================
+    // APPLY THEME FROM CONFIG
+    // ========================
+    const themeBtn = document.getElementById("themeToggle");
+
+    if (config.theme === "light") {
+      document.body.classList.add("light");
+      if (themeBtn) themeBtn.textContent = "☀️ Light";
+    } else {
+      document.body.classList.remove("light");
+      if (themeBtn) themeBtn.textContent = "🌙 Dark";
+    }
+
+    // ========================
+    // DEFAULT CARDS (FIRST RUN)
+    // ========================
     if (!config.cards.length) {
       config.cards = [
         { title: "General", rows: [] },
@@ -278,11 +300,13 @@ async function loadConfig() {
         { title: "Finland", rows: [] }
       ];
     }
-    
-    // Build file launchers
+
+    // ========================
+    // BUILD FILE LAUNCHERS
+    // ========================
     const fileGrid = getElement("#file-grid");
     fileGrid.innerHTML = "";
-    
+
     config.files.forEach(f => {
       if (f.type === "link") {
         fileGrid.insertAdjacentHTML("beforeend", linkRowTemplate(f));
@@ -290,11 +314,13 @@ async function loadConfig() {
         fileGrid.insertAdjacentHTML("beforeend", fileRowTemplate(f));
       }
     });
-    
-    // Build password/note cards
+
+    // ========================
+    // BUILD PASSWORD & NOTE CARDS
+    // ========================
     const grid = getElement(".grid-container");
     grid.innerHTML = "";
-    
+
     config.cards.forEach(card => {
       if (card.note !== undefined) {
         grid.insertAdjacentHTML("beforeend", noteCardTemplate(card));
@@ -302,6 +328,7 @@ async function loadConfig() {
         const el = document.createElement("div");
         el.className = "card";
         el.dataset.card = "";
+
         el.innerHTML = `
           <button class="delete-card edit-only" onclick="deleteCard(this)">✖</button>
           <h2 contenteditable="true" class="card-title">${escapeHtml(card.title)}</h2>
@@ -310,27 +337,30 @@ async function loadConfig() {
           </div>
           <button class="add-row" onclick="addRow(this)">➕ Add row</button>
         `;
+
         grid.appendChild(el);
       }
     });
+
   } catch (error) {
     console.error("Error loading config:", error);
     alert("Error loading configuration. Please refresh the page.");
   }
 }
 
+
 async function saveAll() {
   try {
     // Save file launchers
-    config.files = getAllElements("[data-file]").map(card => {
+    config.files = Array.from(getAllElements("[data-file]")).map(card => {
       const type = card.dataset.type;
       const title = card.querySelector(".file-open").textContent.trim();
       const pathOrUrl = card.querySelector(".file-path").value.trim();
-      
+
       if (type === "link") {
         return { type: "link", title, url: pathOrUrl };
       }
-      
+
       return {
         type: "file",
         title,
@@ -338,37 +368,35 @@ async function saveAll() {
         allowNumbers: card.querySelector(".allow-numbers")?.checked ?? true
       };
     });
-    
+
     // Save cards
-    config.cards = getAllElements("[data-card]").map(card => {
+    config.cards = Array.from(getAllElements("[data-card]")).map(card => {
       if (card.hasAttribute("data-note")) {
         return {
           title: card.querySelector(".card-title").innerText.trim(),
           note: card.querySelector(".note-content").innerText.trim()
         };
       }
-      
+
       return {
         title: card.querySelector(".card-title").innerText.trim(),
-        rows: getAllElements("[data-row]", card).map(row => ({
+        rows: Array.from(card.querySelectorAll("[data-row]")).map(row => ({
           label: row.querySelector(".label").innerText.trim(),
           user: row.querySelector(".user").innerText.trim(),
           password: row.querySelector(".secret").innerText.trim()
         }))
       };
     });
-    
-    if (window.pywebview?.api?.save_config) {
-      await window.pywebview.api.save_config(config);
-      alert("Saved to disk ✅");
-    } else {
-      alert("pywebview bridge is not available. Cannot save.");
-    }
+
+    await window.pywebview.api.save_config(config);
+    alert("Saved to disk ✅");
+
   } catch (error) {
     console.error("Error saving config:", error);
     alert("Error saving configuration.");
   }
 }
+
 
 // ========================
 // EVENT LISTENERS

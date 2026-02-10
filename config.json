@@ -9,11 +9,11 @@
   "cards": [
     {
       "title": "Notes",
-      "note": "\n        \n        \n        \n      \n      \n      "
+      "note": ""
     },
     {
       "title": "Notes",
-      "note": "\n        \n        \n        \n      \n      \n      "
+      "note": ""
     },
     {
       "title": "General Passwords",
@@ -40,5 +40,6 @@
         }
       ]
     }
-  ]
+  ],
+  "theme": "dark"
 }
